@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memoria Visual — RetoDiario.es</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 70px); gap: 10px; justify-content: center; margin: 18px auto; }
+    .mem-card { height: 70px; background: #334155; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; cursor: pointer; }
+    .mem-card.open { background: var(--accent); color: #0f172a; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🎯 RetoDiario.es</a>
+      <nav class="topbar-nav">
+        <a href="index.html">Inicio</a>
+        <a href="palabra-oculta.html">Palabra Oculta</a>
+        <a href="calculo-mental.html">Cálculo Mental</a>
+        <a href="memoria-visual.html" class="active">Memoria Visual</a>
+        <a href="trivial-espana.html">Trivial España</a>
+        <a href="ranking.html">Ranking</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot ad-leaderboard">Espacio Publicitario (728x90)</div>
+    <div class="panel" style="text-align:center;">
+      <h1>🧠 Memoria Visual (Parejas)</h1>
+      <p style="color:var(--muted);">Encuentra las 6 parejas en el menor número de intentos.</p>
+      <div id="memGrid" class="mem-grid"></div>
+      <p id="memStatus" style="font-weight:700;">Intentos: 0</p>
+    </div>
+  </main>
+  <footer class="site-footer">© 2026 RetoDiario.es · <a href="aviso-legal.html">Aviso Legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+  <script>
+    const icons = ["🚀","🔥","🎯","⚡","💎","🏆"];
+    const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById("memGrid");
+    let first = null, lock = false, tries = 0, matched = 0;
+    deck.forEach((icon) => {
+      const btn = document.createElement("button");
+      btn.className = "mem-card";
+      btn.textContent = "?";
+      btn.onclick = () => {
+        if (lock || btn.classList.contains("open")) return;
+        btn.classList.add("open");
+        btn.textContent = icon;
+        if (!first) { first = { btn, icon }; return; }
+        tries++;
+        document.getElementById("memStatus").textContent = `Intentos: ${tries}`;
+        if (first.icon === icon) {
+          matched++;
+          first = null;
+          if (matched === icons.length) document.getElementById("memStatus").textContent = `🎉 ¡Completado en ${tries} intentos!`;
+        } else {
+          lock = true;
+          setTimeout(() => {
+            btn.classList.remove("open"); btn.textContent = "?";
+            first.btn.classList.remove("open"); first.btn.textContent = "?";
+            first = null; lock = false;
+          }, 600);
+        }
+      };
+      grid.appendChild(btn);
+    });
+  </script>
+</body>
+</html>

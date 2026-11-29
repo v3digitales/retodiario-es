@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranking y Medallas — RetoDiario.es</title>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🎯 RetoDiario.es</a>
+      <nav class="topbar-nav">
+        <a href="index.html">Inicio</a>
+        <a href="palabra-oculta.html">Palabra Oculta</a>
+        <a href="calculo-mental.html">Cálculo Mental</a>
+        <a href="memoria-visual.html">Memoria Visual</a>
+        <a href="trivial-espana.html">Trivial España</a>
+        <a href="ranking.html" class="active">Ranking</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot ad-leaderboard">Espacio Publicitario (728x90)</div>
+    <div class="panel">
+      <h1>🏆 Tus Estadísticas y Medallas</h1>
+      <p style="margin-top:8px;">Racha en Palabra Oculta: <strong id="stStreak">0</strong></p>
+      <p style="margin-top:6px;">Récord en Cálculo Mental: <strong id="stCalc">0</strong> puntos</p>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <span class="btn">🥉 Primer Reto</span>
+        <span class="btn btn-secondary">🥈 Mente Rápida</span>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">© 2026 RetoDiario.es · <a href="aviso-legal.html">Aviso Legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+  <script>
+    document.getElementById("stStreak").textContent = localStorage.getItem("retodiario_streak") || "0";
+    document.getElementById("stCalc").textContent = localStorage.getItem("retodiario_calc_best") || "0";
+  </script>
+</body>
+</html>

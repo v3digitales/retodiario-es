@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivial España — RetoDiario.es</title>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🎯 RetoDiario.es</a>
+      <nav class="topbar-nav">
+        <a href="index.html">Inicio</a>
+        <a href="palabra-oculta.html">Palabra Oculta</a>
+        <a href="calculo-mental.html">Cálculo Mental</a>
+        <a href="memoria-visual.html">Memoria Visual</a>
+        <a href="trivial-espana.html" class="active">Trivial España</a>
+        <a href="ranking.html">Ranking</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot ad-leaderboard">Espacio Publicitario (728x90)</div>
+    <div class="panel">
+      <h1>🇪🇸 Trivial de Cultura, Historia y Geografía de España</h1>
+      <div id="quizBox" style="margin-top:16px;"></div>
+    </div>
+  </main>
+  <footer class="site-footer">© 2026 RetoDiario.es · <a href="aviso-legal.html">Aviso Legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+  <script>
+    const Q = [
+      { q: "¿Cuál es el pico más alto de la Península Ibérica?", opts: ["Teide", "Mulhacén", "Aneto"], a: 1 },
+      { q: "¿En qué año se aprobó la Constitución Española actual?", opts: ["1975", "1978", "1982"], a: 1 },
+      { q: "¿Qué río pasa por Zaragoza?", opts: ["Duero", "Tajo", "Ebro"], a: 2 },
+      { q: "¿Quién escribió 'Don Quijote de la Mancha'?", opts: ["Lope de Vega", "Miguel de Cervantes", "Quevedo"], a: 1 }
+    ];
+    let idx = 0, pts = 0;
+    function renderQ() {
+      const box = document.getElementById("quizBox");
+      if (idx >= Q.length) {
+        box.innerHTML = `<h2>Resultado: ${pts} / ${Q.length} aciertos</h2><button class="btn" style="margin-top:10px;" onclick="idx=0;pts=0;renderQ()">Jugar otra vez</button>`;
+        return;
+      }
+      const cur = Q[idx];
+      box.innerHTML = `<h3>${cur.q}</h3><div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">${cur.opts.map((o, i) => `<button class="btn btn-secondary" onclick="ansQ(${i})">${o}</button>`).join("")}</div>`;
+    }
+    window.ansQ = function(i) {
+      if (i === Q[idx].a) pts++;
+      idx++;
+      renderQ();
+    };
+    renderQ();
+  </script>
+</body>
+</html>

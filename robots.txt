@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://retodiario-es.workers.dev/sitemap.xml

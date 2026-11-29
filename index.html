@@ -1,0 +1,663 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetoDiario.es — Minijuegos Diarios y Ranking Competitivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --card-2: #1f2937;
+      --border: rgba(255,255,255,0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-2: #38bdf8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { padding-bottom: 86px; min-height: 100vh; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(9, 13, 22, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .logo { font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .logo span { color: var(--accent); }
+    .nav-desktop { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+      min-height: 44px; transition: 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active { color: var(--text); background: var(--card-2); border-color: var(--border); }
+    .btn-pro {
+      background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none;
+      font-size: 0.85rem; min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 14px rgba(249,115,22,0.35);
+    }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-bar {
+      background: linear-gradient(135deg, rgba(249,115,22,0.14), rgba(56,189,248,0.1));
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .stats-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill { background: var(--card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; }
+
+    /* Game Grid */
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .game-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .game-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .game-icon { font-size: 2.2rem; }
+    .game-card h3 { font-size: 1.15rem; font-weight: 800; }
+    .game-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+
+    .btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 12px 18px;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer; min-height: 44px; transition: 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; min-height: 44px; }
+
+    /* Game Stage */
+    .stage-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .stage-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .game-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; }
+
+    /* Wordle */
+    .wordle-grid { display: grid; grid-template-rows: repeat(6, 1fr); gap: 8px; max-width: 330px; margin: 0 auto 18px; }
+    .wordle-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .w-cell {
+      aspect-ratio: 1; border: 2px solid var(--card-2); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; text-transform: uppercase;
+      background: #0f172a;
+    }
+    .w-cell.correct { background: var(--green); border-color: var(--green); color: #052e16; }
+    .w-cell.present { background: var(--yellow); border-color: var(--yellow); color: #422006; }
+    .w-cell.absent { background: #334155; border-color: #334155; color: #cbd5e1; }
+    .kb { display: flex; flex-direction: column; gap: 6px; max-width: 480px; margin: 0 auto; }
+    .kb-row { display: flex; justify-content: center; gap: 5px; }
+    .kb-key {
+      flex: 1; min-width: 28px; min-height: 44px; border-radius: 8px; border: none;
+      background: var(--card-2); color: var(--text); font-weight: 700; cursor: pointer; font-size: 0.9rem;
+    }
+    .kb-key.wide { flex: 1.6; font-size: 0.8rem; }
+
+    /* Math & Trivia */
+    .big-prompt { font-size: 2.2rem; font-weight: 800; text-align: center; margin: 18px 0; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+    .progress-wrap { width: 100%; height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.2s; }
+
+    /* Neon Memory */
+    .neon-grid { display: grid; grid-template-columns: repeat(2, 140px); gap: 16px; justify-content: center; margin: 20px auto; }
+    .neon-pad {
+      height: 140px; border-radius: 22px; border: 2px solid rgba(255,255,255,0.15); cursor: pointer;
+      opacity: 0.55; transition: 0.15s;
+    }
+    .neon-pad.lit { opacity: 1; transform: scale(1.04); box-shadow: 0 0 28px currentColor; }
+
+    /* Ranking */
+    .profile-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: center;
+    }
+    .input {
+      width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 0.95rem; min-height: 44px;
+    }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 16px; overflow: hidden; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: var(--card-2); color: var(--muted); font-weight: 700; }
+    tr.me { background: rgba(249,115,22,0.16); font-weight: 700; }
+
+    /* Mobile Bottom Bar */
+    .mobile-bar {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(17, 24, 39, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 6px 8px; justify-content: space-around;
+    }
+    .m-btn {
+      background: none; border: none; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 600; padding: 6px 10px; min-height: 44px; cursor: pointer;
+    }
+    .m-btn.active { color: var(--accent); }
+
+    footer { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent-2); cursor: pointer; text-decoration: underline; margin: 0 8px; }
+
+    /* Modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 18px; max-width: 560px; width: 100%; padding: 22px; max-height: 85vh; overflow-y: auto; }
+
+    @media (max-width: 720px) {
+      .nav-desktop { display: none; }
+      .mobile-bar { display: flex; }
+    }
+  </style>
+  <meta name="description" content="RetoDiario.es — Minijuegos Diarios y Ranking Competitivo — Herramienta y portal web optimizado para España." />
+  <link rel="canonical" href="https://retodiario-es.pages.dev/" />
+  <meta property="og:title" content="RetoDiario.es — Minijuegos Diarios y Ranking Competitivo" />
+  <meta property="og:description" content="RetoDiario.es — Minijuegos Diarios y Ranking Competitivo — Herramienta y portal web optimizado para España." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RetoDiario.es — Minijuegos Diarios y Ranking Competitivo" />
+  <meta name="twitter:description" content="RetoDiario.es — Minijuegos Diarios y Ranking Competitivo — Herramienta y portal web optimizado para España." />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RetoDiario.es — Minijuegos Diarios y Ranking Competitivo", "url": "https://retodiario-es.pages.dev", "description": "RetoDiario.es — Minijuegos Diarios y Ranking Competitivo — Herramienta y portal web optimizado para España.", "inLanguage": "es-ES"}</script>
+</head>
+<body>
+  <header>
+    <div class="logo">⚡ Reto<span>Diario.es</span></div>
+    <nav class="nav-desktop">
+      <button class="nav-btn active" onclick="showTab('menu')">🎮 Juegos</button>
+      <button class="nav-btn" onclick="showTab('ranking')">🏆 Ranking Global</button>
+      <button class="nav-btn" onclick="openGame('wordle')">🔤 Palabra</button>
+      <button class="nav-btn" onclick="openGame('math')">🧮 Cálculo</button>
+    </nav>
+    <a class="btn-pro" href="https://buymeacoffee.com/jarvislab" target="_blank" rel="noopener">👑 Pase Vitalicio 1,49 €</a>
+  </header>
+
+  <main>
+    <div class="hero-bar">
+      <div>
+        <div style="font-size:1.1rem;font-weight:800;">Tu perfil: <span id="hdrAlias">Jugador</span> <span id="hdrLeague">🥉 Bronce</span></div>
+        <div style="font-size:0.85rem;color:var(--muted);">Compite en los 4 retos diarios y escala en el Top 15 de España</div>
+      </div>
+      <div class="stats-pills">
+        <div class="pill">⭐ <span id="hdrScore">0</span> pts</div>
+        <div class="pill">🔥 Racha: <span id="hdrStreak">1</span>d</div>
+        <div class="pill">📊 Puesto #<span id="hdrRank">-</span></div>
+      </div>
+    </div>
+
+    <!-- MENU DE JUEGOS -->
+    <section id="tab-menu" class="section active">
+      <div class="games-grid">
+        <div class="game-card">
+          <div>
+            <div class="game-icon">🔤</div>
+            <h3>Palabra del Día ES</h3>
+            <p>Adivina la palabra española de 5 letras en 6 intentos. Teclado táctil y Modo Infinito.</p>
+          </div>
+          <button class="btn" onclick="openGame('wordle')">Jugar</button>
+        </div>
+        <div class="game-card">
+          <div>
+            <div class="game-icon">🧮</div>
+            <h3>Cálculo Relámpago 60s</h3>
+            <p>Resuelve operaciones mentales contrarreloj con multiplicador de combo por aciertos seguidos.</p>
+          </div>
+          <button class="btn" onclick="openGame('math')">Jugar</button>
+        </div>
+        <div class="game-card">
+          <div>
+            <div class="game-icon">🟣</div>
+            <h3>Secuencia Memoria Neon</h3>
+            <p>Memoriza y repite el patrón visual y sonoro progresivo. Cada nivel suma más puntos.</p>
+          </div>
+          <button class="btn" onclick="openGame('neon')">Jugar</button>
+        </div>
+        <div class="game-card">
+          <div>
+            <div class="game-icon">🇪🇸</div>
+            <h3>Trivia España Express</h3>
+            <p>Preguntas rápidas de cultura, geografía, historia y cine español con barra de tiempo.</p>
+          </div>
+          <button class="btn" onclick="openGame('trivia')">Jugar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JUEGO 1: WORDLE -->
+    <section id="tab-wordle" class="section">
+      <div class="stage-header">
+        <h2>🔤 Palabra del Día ES</h2>
+        <div class="stage-actions">
+          <button class="btn btn-sm btn-sec" onclick="initWordle()">Reiniciar</button>
+          <button class="btn btn-sm" onclick="initWordle(true)">Siguiente Reto</button>
+          <button class="btn btn-sm btn-sec" onclick="showTab('menu')">Volver al Menú de Juegos</button>
+        </div>
+      </div>
+      <div class="game-box">
+        <div id="wordleMsg" style="text-align:center;margin-bottom:10px;font-weight:700;color:var(--accent-2);"></div>
+        <div id="wordleGrid" class="wordle-grid"></div>
+        <div id="wordleKb" class="kb"></div>
+      </div>
+    </section>
+
+    <!-- JUEGO 2: CALCULO -->
+    <section id="tab-math" class="section">
+      <div class="stage-header">
+        <h2>🧮 Cálculo Relámpago 60s</h2>
+        <div class="stage-actions">
+          <button class="btn btn-sm btn-sec" onclick="startMath()">Reiniciar</button>
+          <button class="btn btn-sm" onclick="startMath()">Siguiente Reto</button>
+          <button class="btn btn-sm btn-sec" onclick="showTab('menu')">Volver al Menú de Juegos</button>
+        </div>
+      </div>
+      <div class="game-box" style="text-align:center;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;">
+          <span>⏱️ <span id="mathTime">60</span>s</span>
+          <span>🔥 Combo x<span id="mathCombo">1</span></span>
+          <span>⭐ <span id="mathPts">0</span> pts</span>
+        </div>
+        <div class="big-prompt" id="mathPrompt">Pulsa Jugar</div>
+        <div class="options-grid" id="mathOpts">
+          <button class="btn" onclick="startMath()">Jugar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JUEGO 3: NEON -->
+    <section id="tab-neon" class="section">
+      <div class="stage-header">
+        <h2>🟣 Secuencia Memoria Neon</h2>
+        <div class="stage-actions">
+          <button class="btn btn-sm btn-sec" onclick="startNeon()">Reiniciar</button>
+          <button class="btn btn-sm" onclick="startNeon()">Siguiente Reto</button>
+          <button class="btn btn-sm btn-sec" onclick="showTab('menu')">Volver al Menú de Juegos</button>
+        </div>
+      </div>
+      <div class="game-box" style="text-align:center;">
+        <div id="neonStatus" style="font-weight:700;font-size:1.1rem;margin-bottom:8px;">Nivel 1 — Pulsa Jugar</div>
+        <div class="neon-grid">
+          <div class="neon-pad" id="pad0" style="background:#ef4444;color:#ef4444;" onclick="tapNeon(0)"></div>
+          <div class="neon-pad" id="pad1" style="background:#38bdf8;color:#38bdf8;" onclick="tapNeon(1)"></div>
+          <div class="neon-pad" id="pad2" style="background:#22c55e;color:#22c55e;" onclick="tapNeon(2)"></div>
+          <div class="neon-pad" id="pad3" style="background:#eab308;color:#eab308;" onclick="tapNeon(3)"></div>
+        </div>
+        <button class="btn" onclick="startNeon()">Jugar</button>
+      </div>
+    </section>
+
+    <!-- JUEGO 4: TRIVIA -->
+    <section id="tab-trivia" class="section">
+      <div class="stage-header">
+        <h2>🇪🇸 Trivia España Express</h2>
+        <div class="stage-actions">
+          <button class="btn btn-sm btn-sec" onclick="startTrivia()">Reiniciar</button>
+          <button class="btn btn-sm" onclick="startTrivia()">Siguiente Reto</button>
+          <button class="btn btn-sm btn-sec" onclick="showTab('menu')">Volver al Menú de Juegos</button>
+        </div>
+      </div>
+      <div class="game-box">
+        <div class="progress-wrap"><div class="progress-bar" id="triviaBar" style="width:100%"></div></div>
+        <div id="triviaQ" style="font-size:1.25rem;font-weight:800;margin:14px 0;text-align:center;">Pulsa Jugar para empezar</div>
+        <div class="options-grid" id="triviaOpts">
+          <button class="btn" onclick="startTrivia()">Jugar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANKING GLOBAL -->
+    <section id="tab-ranking" class="section">
+      <h2 style="margin-bottom:14px;">🏆 Ranking Global & Tu Posición</h2>
+      <div class="profile-card">
+        <div>
+          <label style="font-size:0.8rem;color:var(--muted);">Tu Alias / Nickname</label>
+          <input class="input" id="aliasInput" placeholder="Tu alias..." onchange="saveProfile()" />
+        </div>
+        <div>
+          <label style="font-size:0.8rem;color:var(--muted);">Avatar / Bandera</label>
+          <select class="input" id="avatarSelect" onchange="saveProfile()">
+            <option value="🇪🇸">🇪🇸 España</option>
+            <option value="🦊">🦊 Zorro</option>
+            <option value="⚡">⚡ Rayo</option>
+            <option value="👑">👑 Corona</option>
+            <option value="🚀">🚀 Cohete</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:0.85rem;font-weight:700;margin-bottom:4px;">Progreso siguiente liga (<span id="nextLeaguePts">500</span> pts)</div>
+          <div class="progress-wrap"><div class="progress-bar" id="leagueBar" style="width:0%"></div></div>
+          <button class="btn btn-sm" style="width:100%;margin-top:6px;" onclick="shareResult()">📤 Desafiar a un amigo (Copiar resultado)</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Jugador</th><th>Liga</th><th>Puntos</th></tr></thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <nav class="mobile-bar">
+    <button class="m-btn active" onclick="showTab('menu')"><span>🎮</span>Juegos</button>
+    <button class="m-btn" onclick="showTab('ranking')"><span>🏆</span>Ranking</button>
+    <button class="m-btn" onclick="openGame('wordle')"><span>🔤</span>Palabra</button>
+    <button class="m-btn" onclick="window.open('https://buymeacoffee.com/jarvislab','_blank')"><span>👑</span>PRO</button>
+  </nav>
+
+  <footer>
+    © 2026 RetoDiario.es ·
+    <a onclick="openLegal('Aviso Legal')">Aviso Legal</a>
+    <a onclick="openLegal('Privacidad')">Privacidad</a>
+    <a onclick="openLegal('Cookies')">Cookies</a>
+  </footer>
+
+  <div class="modal-bg" id="legalModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal">
+      <h3 id="legalTitle" style="margin-bottom:10px;"></h3>
+      <p id="legalText" style="color:var(--muted);line-height:1.6;font-size:0.9rem;"></p>
+      <button class="btn btn-sm" style="margin-top:16px;" onclick="document.getElementById('legalModal').classList.remove('open')">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const STATE_KEY = 'retodiario_state_v2';
+    let state = JSON.parse(localStorage.getItem(STATE_KEY) || 'null') || {
+      alias: 'JugadorES', avatar: '🇪🇸', score: 0, streak: 1,
+      games: { wordle: 0, math: 0, neon: 0, trivia: 0 }
+    };
+
+    const BOTS = [
+      { alias: 'ElenaMadrid', avatar: '👑', score: 2450 },
+      { alias: 'CarlosBCN', avatar: '🚀', score: 2120 },
+      { alias: 'LuciaVal', avatar: '⚡', score: 1840 },
+      { alias: 'MateoSev', avatar: '🦊', score: 1590 },
+      { alias: 'SofiaBilbao', avatar: '🇪🇸', score: 1320 },
+      { alias: 'HugoMalaga', avatar: '⚡', score: 1100 },
+      { alias: 'NoraZgz', avatar: '👑', score: 920 },
+      { alias: 'LeoVigo', avatar: '🦊', score: 740 },
+      { alias: 'AlbaMurcia', avatar: '🇪🇸', score: 580 },
+      { alias: 'DaniGranada', avatar: '🚀', score: 420 },
+      { alias: 'PaulaOviedo', avatar: '⚡', score: 310 },
+      { alias: 'IvanPalma', avatar: '🦊', score: 220 },
+      { alias: 'ClaraToledo', avatar: '🇪🇸', score: 140 },
+      { alias: 'MarcGirona', avatar: '🚀', score: 80 }
+    ];
+
+    function getLeague(pts) {
+      if (pts >= 2000) return { name: '👑 Leyenda Imperio', next: 3000 };
+      if (pts >= 1200) return { name: '💎 Diamante', next: 2000 };
+      if (pts >= 600) return { name: '🥇 Oro', next: 1200 };
+      if (pts >= 250) return { name: '🥈 Plata', next: 600 };
+      return { name: '🥉 Bronce', next: 250 };
+    }
+
+    function saveState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      renderHeaderAndRanking();
+    }
+
+    function addPoints(game, pts) {
+      state.score += pts;
+      state.games[game] = (state.games[game] || 0) + pts;
+      saveState();
+    }
+
+    function saveProfile() {
+      state.alias = document.getElementById('aliasInput').value.trim() || 'JugadorES';
+      state.avatar = document.getElementById('avatarSelect').value;
+      saveState();
+    }
+
+    function renderHeaderAndRanking() {
+      const lg = getLeague(state.score);
+      document.getElementById('hdrAlias').textContent = `${state.avatar} ${state.alias}`;
+      document.getElementById('hdrLeague').textContent = lg.name;
+      document.getElementById('hdrScore').textContent = state.score;
+      document.getElementById('hdrStreak').textContent = state.streak;
+      document.getElementById('aliasInput').value = state.alias;
+      document.getElementById('avatarSelect').value = state.avatar;
+      document.getElementById('nextLeaguePts').textContent = lg.next;
+      document.getElementById('leagueBar').style.width = Math.min(100, Math.round((state.score / lg.next) * 100)) + '%';
+
+      const all = [...BOTS, { alias: state.alias, avatar: state.avatar, score: state.score, isMe: true }]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 15);
+      const myIdx = all.findIndex(x => x.isMe);
+      document.getElementById('hdrRank').textContent = myIdx >= 0 ? myIdx + 1 : '15+';
+
+      const tbody = document.getElementById('rankingBody');
+      tbody.innerHTML = all.map((p, i) => `
+        <tr class="${p.isMe ? 'me' : ''}">
+          <td>#${i + 1}</td>
+          <td>${p.avatar} ${p.alias} ${p.isMe ? '(Tú)' : ''}</td>
+          <td>${getLeague(p.score).name}</td>
+          <td>${p.score} pts</td>
+        </tr>
+      `).join('');
+    }
+
+    function showTab(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn, .m-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function openGame(g) {
+      showTab(g);
+      if (g === 'wordle' && !wTarget) initWordle();
+    }
+
+    function shareResult() {
+      const lg = getLeague(state.score).name;
+      const txt = `⚡ RetoDiario.es\n${state.avatar} ${state.alias} | ${lg}\n⭐ ${state.score} pts | 🔥 Racha ${state.streak}d\n¿Superas mi puntuación? https://retodiario.es`;
+      navigator.clipboard.writeText(txt).then(() => alert('¡Resultado copiado para WhatsApp/X!'));
+    }
+
+    function openLegal(title) {
+      document.getElementById('legalTitle').textContent = title;
+      document.getElementById('legalText').textContent = `${title} de RetoDiario.es: Plataforma de entretenimiento en navegador. Tus puntuaciones se guardan localmente en tu dispositivo mediante localStorage sin recopilar datos personales.`;
+      document.getElementById('legalModal').classList.add('open');
+    }
+
+    /* 1. WORDLE ES */
+    const WORDS = ['PLAYA','FUEGO','LIBRO','MUNDO','NOCHE','TIGRE','SUEÑO','CAMPO','VERDE','RELOJ','NIEVE','SALUD','PLAZA','CARTA'];
+    let wTarget = '', wRow = 0, wCol = 0, wBoard = [], wOver = false;
+    function initWordle(randomNext = false) {
+      wTarget = WORDS[randomNext ? Math.floor(Math.random() * WORDS.length) : (new Date().getDate() % WORDS.length)];
+      wRow = 0; wCol = 0; wOver = false;
+      wBoard = Array.from({ length: 6 }, () => Array(5).fill(''));
+      document.getElementById('wordleMsg').textContent = 'Adivina la palabra de 5 letras';
+      renderWordle();
+      renderKb();
+    }
+    function renderWordle() {
+      const g = document.getElementById('wordleGrid');
+      g.innerHTML = wBoard.map((r, ri) => `<div class="wordle-row">${r.map((c, ci) => `<div class="w-cell" id="wc-${ri}-${ci}">${c}</div>`).join('')}</div>`).join('');
+    }
+    function renderKb() {
+      const rows = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
+      const kb = document.getElementById('wordleKb');
+      kb.innerHTML = rows.map((r, idx) => {
+        let keys = r.split('').map(k => `<button class="kb-key" onclick="wKey('${k}')">${k}</button>`).join('');
+        if (idx === 2) keys = `<button class="kb-key wide" onclick="wEnter()">ENVIAR</button>` + keys + `<button class="kb-key wide" onclick="wDel()">⌫</button>`;
+        return `<div class="kb-row">${keys}</div>`;
+      }).join('');
+    }
+    function wKey(k) {
+      if (wOver || wCol >= 5) return;
+      wBoard[wRow][wCol] = k;
+      document.getElementById(`wc-${wRow}-${wCol}`).textContent = k;
+      wCol++;
+    }
+    function wDel() {
+      if (wOver || wCol <= 0) return;
+      wCol--;
+      wBoard[wRow][wCol] = '';
+      document.getElementById(`wc-${wRow}-${wCol}`).textContent = '';
+    }
+    function wEnter() {
+      if (wOver || wCol < 5) return;
+      const guess = wBoard[wRow].join('');
+      for (let i = 0; i < 5; i++) {
+        const cell = document.getElementById(`wc-${wRow}-${i}`);
+        if (guess[i] === wTarget[i]) cell.classList.add('correct');
+        else if (wTarget.includes(guess[i])) cell.classList.add('present');
+        else cell.classList.add('absent');
+      }
+      if (guess === wTarget) {
+        wOver = true;
+        const pts = (6 - wRow) * 30;
+        addPoints('wordle', pts);
+        document.getElementById('wordleMsg').textContent = `🎉 ¡Correcto! +${pts} pts`;
+        return;
+      }
+      wRow++; wCol = 0;
+      if (wRow >= 6) {
+        wOver = true;
+        document.getElementById('wordleMsg').textContent = `Era: ${wTarget}. ¡Prueba el siguiente reto!`;
+      }
+    }
+
+    /* 2. CALCULO RELAMPAGO */
+    let mTimer = null, mTime = 60, mCombo = 1, mPts = 0, mAns = 0;
+    function startMath() {
+      clearInterval(mTimer);
+      mTime = 60; mCombo = 1; mPts = 0;
+      document.getElementById('mathTime').textContent = mTime;
+      document.getElementById('mathCombo').textContent = mCombo;
+      document.getElementById('mathPts').textContent = mPts;
+      nextMath();
+      mTimer = setInterval(() => {
+        mTime--;
+        document.getElementById('mathTime').textContent = mTime;
+        if (mTime <= 0) {
+          clearInterval(mTimer);
+          document.getElementById('mathPrompt').textContent = `⏱️ Fin: +${mPts} pts`;
+          document.getElementById('mathOpts').innerHTML = `<button class="btn" onclick="startMath()">Jugar de nuevo</button>`;
+          addPoints('math', mPts);
+        }
+      }, 1000);
+    }
+    function nextMath() {
+      const a = Math.floor(Math.random() * 18) + 3;
+      const b = Math.floor(Math.random() * 14) + 2;
+      const ops = ['+', '-', '×'];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      mAns = op === '+' ? a + b : op === '-' ? a - b : a * b;
+      document.getElementById('mathPrompt').textContent = `${a} ${op} ${b} = ?`;
+      const choices = new Set([mAns]);
+      while (choices.size < 4) choices.add(mAns + Math.floor(Math.random() * 11) - 5);
+      const arr = [...choices].sort(() => Math.random() - 0.5);
+      document.getElementById('mathOpts').innerHTML = arr.map(v => `<button class="btn btn-sec" onclick="ansMath(${v})">${v}</button>`).join('');
+    }
+    function ansMath(v) {
+      if (v === mAns) {
+        mPts += 10 * mCombo;
+        mCombo = Math.min(5, mCombo + 1);
+      } else {
+        mCombo = 1;
+      }
+      document.getElementById('mathCombo').textContent = mCombo;
+      document.getElementById('mathPts').textContent = mPts;
+      nextMath();
+    }
+
+    /* 3. NEON MEMORY */
+    let nSeq = [], nUser = [], nPlaying = false;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq) {
+      try {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
+        o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+        o.stop(audioCtx.currentTime + 0.25);
+      } catch(e) {}
+    }
+    function startNeon() { nSeq = []; nextNeon(); }
+    function nextNeon() {
+      nUser = []; nPlaying = false;
+      nSeq.push(Math.floor(Math.random() * 4));
+      document.getElementById('neonStatus').textContent = `Nivel ${nSeq.length} — Observa`;
+      nSeq.forEach((p, idx) => {
+        setTimeout(() => {
+          flashPad(p);
+          if (idx === nSeq.length - 1) {
+            setTimeout(() => { nPlaying = true; document.getElementById('neonStatus').textContent = `Nivel ${nSeq.length} — ¡Tu turno!`; }, 400);
+          }
+        }, (idx + 1) * 550);
+      });
+    }
+    function flashPad(p) {
+      const el = document.getElementById('pad' + p);
+      el.classList.add('lit');
+      beep([261.6, 329.6, 392.0, 523.2][p]);
+      setTimeout(() => el.classList.remove('lit'), 300);
+    }
+    function tapNeon(p) {
+      if (!nPlaying) return;
+      flashPad(p);
+      nUser.push(p);
+      const idx = nUser.length - 1;
+      if (nUser[idx] !== nSeq[idx]) {
+        nPlaying = false;
+        const pts = (nSeq.length - 1) * 25;
+        if (pts > 0) addPoints('neon', pts);
+        document.getElementById('neonStatus').textContent = `💥 Fallaste en nivel ${nSeq.length} (+${pts} pts)`;
+        return;
+      }
+      if (nUser.length === nSeq.length) {
+        nPlaying = false;
+        setTimeout(nextNeon, 600);
+      }
+    }
+
+    /* 4. TRIVIA ESPAÑA */
+    const TRIVIA = [
+      { q: '¿Cuál es el río más largo que nace en España?', o: ['Tajo', 'Ebro', 'Duero', 'Guadalquivir'], a: 1 },
+      { q: '¿En qué año se aprobó la Constitución Española actual?', o: ['1975', '1978', '1981', '1986'], a: 1 },
+      { q: '¿Quién dirigió "Todo sobre mi madre"?', o: ['Amenábar', 'Almodóvar', 'Bayona', 'Álex de la Iglesia'], a: 1 },
+      { q: '¿Qué provincia española tiene más municipios?', o: ['Burgos', 'Madrid', 'Sevilla', 'Valencia'], a: 0 },
+      { q: '¿Cuál es el pico más alto de la Península Ibérica?', o: ['Teide', 'Mulhacén', 'Aneto', 'Veleta'], a: 1 }
+    ];
+    let tIdx = 0, tScore = 0, tInt = null;
+    function startTrivia() { tIdx = 0; tScore = 0; showTrivia(); }
+    function showTrivia() {
+      clearInterval(tInt);
+      if (tIdx >= TRIVIA.length) {
+        addPoints('trivia', tScore);
+        document.getElementById('triviaQ').textContent = `🏆 Trivia completada: +${tScore} pts`;
+        document.getElementById('triviaOpts').innerHTML = `<button class="btn" onclick="startTrivia()">Jugar otra vez</button>`;
+        return;
+      }
+      const item = TRIVIA[tIdx];
+      document.getElementById('triviaQ').textContent = item.q;
+      document.getElementById('triviaOpts').innerHTML = item.o.map((opt, i) => `<button class="btn btn-sec" onclick="ansTrivia(${i})">${opt}</button>`).join('');
+      let pct = 100;
+      document.getElementById('triviaBar').style.width = '100%';
+      tInt = setInterval(() => {
+        pct -= 5;
+        document.getElementById('triviaBar').style.width = pct + '%';
+        if (pct <= 0) { tIdx++; showTrivia(); }
+      }, 400);
+    }
+    function ansTrivia(i) {
+      if (i === TRIVIA[tIdx].a) tScore += 40;
+      tIdx++;
+      showTrivia();
+    }
+
+    renderHeaderAndRanking();
+  </script>
+</body>
+</html>

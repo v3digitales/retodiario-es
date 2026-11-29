@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cálculo Mental — RetoDiario.es</title>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🎯 RetoDiario.es</a>
+      <nav class="topbar-nav">
+        <a href="index.html">Inicio</a>
+        <a href="palabra-oculta.html">Palabra Oculta</a>
+        <a href="calculo-mental.html" class="active">Cálculo Mental</a>
+        <a href="memoria-visual.html">Memoria Visual</a>
+        <a href="trivial-espana.html">Trivial España</a>
+        <a href="ranking.html">Ranking</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot ad-leaderboard">Espacio Publicitario (728x90)</div>
+    <div class="panel" style="text-align:center;">
+      <h1>⚡ Contrareloj de Cálculo Mental</h1>
+      <p style="color:var(--muted);">Resuelve tantas operaciones como puedas en 30 segundos.</p>
+      <div style="font-size:2rem; font-weight:800; margin:16px 0;" id="question">Pulsa Empezar</div>
+      <input id="ans" type="number" placeholder="Tu respuesta" style="padding:10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:#fff; width:150px;" />
+      <button class="btn" type="button" onclick="startCalc()">Empezar</button>
+      <p id="calcStats" style="margin-top:12px; font-weight:700;">Puntos: 0 | Tiempo: 30s</p>
+    </div>
+  </main>
+  <footer class="site-footer">© 2026 RetoDiario.es · <a href="aviso-legal.html">Aviso Legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+  <script>
+    let score = 0, time = 30, expected = 0, timer = null;
+    function nextQ() {
+      const a = Math.floor(Math.random() * 25) + 5;
+      const b = Math.floor(Math.random() * 20) + 2;
+      expected = a + b;
+      document.getElementById("question").textContent = `${a} + ${b} = ?`;
+      document.getElementById("ans").value = "";
+      document.getElementById("ans").focus();
+    }
+    window.startCalc = function() {
+      score = 0; time = 30;
+      clearInterval(timer);
+      nextQ();
+      timer = setInterval(() => {
+        time--;
+        document.getElementById("calcStats").textContent = `Puntos: ${score} | Tiempo: ${time}s`;
+        if (time <= 0) {
+          clearInterval(timer);
+          document.getElementById("question").textContent = `¡Tiempo! Puntuación final: ${score}`;
+          localStorage.setItem("retodiario_calc_best", String(Math.max(score, parseInt(localStorage.getItem("retodiario_calc_best") || "0"))));
+        }
+      }, 1000);
+    };
+    document.getElementById("ans").addEventListener("input", (e) => {
+      if (parseInt(e.target.value) === expected && time > 0) {
+        score++;
+        document.getElementById("calcStats").textContent = `Puntos: ${score} | Tiempo: ${time}s`;
+        nextQ();
+      }
+    });
+  </script>
+</body>
+</html>
