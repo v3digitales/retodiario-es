@@ -92,7 +92,7 @@
       localStorage.setItem(STORAGE_PRO, "JUEGO2026");
       updateProUI();
     } else {
-      proStatus.textContent = "❌ Código inválido. Consigue tu licencia en Gumroad por 1,49 €.";
+      proStatus.textContent = "❌ Código inválido. Consigue tu licencia en Ko-fi por 1,49 €.";
     }
   });
 
