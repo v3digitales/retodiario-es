@@ -1,13 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://retodiario.es/index.html</loc></url>
-  <url><loc>https://retodiario.es/palabra-oculta.html</loc></url>
-  <url><loc>https://retodiario.es/calculo-mental.html</loc></url>
-  <url><loc>https://retodiario.es/memoria-visual.html</loc></url>
-  <url><loc>https://retodiario.es/trivial-espana.html</loc></url>
-  <url><loc>https://retodiario.es/ranking.html</loc></url>
-  <url><loc>https://retodiario.es/aviso-legal.html</loc></url>
-  <url><loc>https://retodiario.es/privacidad.html</loc></url>
-  <url><loc>https://retodiario.es/cookies.html</loc></url>
-  <url><loc>https://retodiario.es/contacto.html</loc></url>
+  <url>
+    <loc>https://v3digitales.github.io/retodiario-es/calculo-mental.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://v3digitales.github.io/retodiario-es/</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://v3digitales.github.io/retodiario-es/memoria-visual.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://v3digitales.github.io/retodiario-es/palabra-oculta.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://v3digitales.github.io/retodiario-es/ranking.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://v3digitales.github.io/retodiario-es/trivial-espana.html</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
 </urlset>
