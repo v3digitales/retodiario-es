@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://retodiario-es.workers.dev/sitemap.xml
+Disallow: /.env
+Disallow: /.git/
+Disallow: /.dev/
